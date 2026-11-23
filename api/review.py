@@ -157,13 +157,13 @@ class handler(BaseHTTPRequestHandler):
                 return self._send(413, {"error": "Requisição muito grande."})
             body = json.loads(self.rfile.read(length) or b"{}")
             username = str(body.get("username", "")).strip()
-            api_key = str(body.get("apiKey", "")).strip() or os.environ.get("LASTFM_API_KEY", "").strip()
+            api_key = os.environ.get("LASTFM_API_KEY", "").strip()  # chave do app, o visitante só informa o usuário
             period = str(body.get("period", "overall"))
             lang = " ".join(str(body.get("language", "Português do Brasil")).split())[:30] or "Português do Brasil"
             if not username or len(username) > 80:
                 return self._send(400, {"error": "Informe um usuário válido do Last.fm."})
             if not api_key or len(api_key) > 300:
-                return self._send(400, {"error": "Cole sua API key do Last.fm."})
+                return self._send(500, {"error": "Servidor sem LASTFM_API_KEY configurada (defina nas variáveis da Vercel)."})
             if period not in PERIODS:
                 return self._send(400, {"error": "Período inválido."})
 

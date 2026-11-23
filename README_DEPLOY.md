@@ -12,6 +12,7 @@
 
 ## 2. Configurar a Vercel
 No projeto `teo-vinil`, abra **Settings → Environment Variables** e adicione:
+- `LASTFM_API_KEY` = **obrigatória**. Chave gratuita do app em https://www.last.fm/api/account/create. Fica só no servidor; os visitantes informam apenas o nick.
 - `GEMINI_API_KEY` = sua chave do Google AI Studio.
 - `GEMINI_MODEL` = `gemini-3.8-flash` (opcional; esse já é o padrão).
 
@@ -23,7 +24,7 @@ A API Gemini oferece uma faixa gratuita para modelos elegíveis, incluindo Gemin
 A faixa gratuita pode ter condições de uso de dados diferentes da faixa paga. Consulte a página oficial de preços e os termos antes de usar dados que não queira compartilhar com o Google: https://ai.google.dev/gemini-api/docs/pricing. Limites atuais: https://ai.google.dev/gemini-api/docs/rate-limits.
 
 ## 4. Dados do Last.fm
-A API key do Last.fm é enviada pelo navegador à função `/api/review`, usada apenas para consultar o Last.fm. Ela não é incluída no prompt enviado ao Gemini nem devolvida na resposta. Não solicite senha do Last.fm nem Shared Secret.
+O visitante informa só o nick. A função `/api/review` consulta o Last.fm com a `LASTFM_API_KEY` configurada no servidor (o Last.fm exige uma chave em toda chamada, mas ela é do app, não do usuário). A chave não vai no prompt do Gemini nem na resposta. Só dados públicos do perfil são lidos; nunca peça senha ou Shared Secret.
 
 ## 4b. Erros 503 e 429 (como o site se protege)
 O 503 "high demand" é falta de capacidade do lado do Google e costuma ser passageiro. A função `/api/review` agora:
@@ -32,7 +33,7 @@ O 503 "high demand" é falta de capacidade do lado do Google e costuma ser passa
 3. se configurado, usa um provedor de reserva com API estilo OpenAI (`FALLBACK_BASE_URL`, `FALLBACK_API_KEY`, `FALLBACK_MODEL`, por exemplo Groq ou OpenRouter; confira limites gratuitos);
 4. se tudo falhar, a resposta traz o prompt pronto e o site mostra o botão **Copy prompt**, para o visitante colar em qualquer chat.
 
-Variáveis opcionais: `GEMINI_MODELS`, `FALLBACK_BASE_URL`, `FALLBACK_API_KEY`, `FALLBACK_MODEL`, `LASTFM_API_KEY` (usada se o visitante não enviar chave) e `TIME_BUDGET` (segundos, padrão 54, abaixo do limite de 60 da função).
+Variáveis opcionais: `GEMINI_MODELS`, `FALLBACK_BASE_URL`, `FALLBACK_API_KEY`, `FALLBACK_MODEL`, e `TIME_BUDGET` (segundos, padrão 54, abaixo do limite de 60 da função).
 
 ## 5. Observações
 - Não é necessário instalar Ollama nem qualquer modelo no computador.
