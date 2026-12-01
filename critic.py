@@ -47,101 +47,6 @@ STOP_TAGS = {
 
 
 
-# ------------------------------------------------------------------ rubrica ---
-def _clamp(value, low=0.0, high=2.0):
-    return max(low, min(high, float(value)))
-
-
-def calculate_score(profile):
-    """Nota determinística (0–10): o modelo recebe o resultado, não o escolhe."""
-    concentration = profile.get("concentracao_no_top50_do_periodo", {})
-    effective_artists = float(concentration.get("artistas_efetivos") or 0)
-    top1 = float(concentration.get("top1_pct") or 0)
-
-    # 1. Variedade: número efetivo de artistas (entropia de plays).
-    variety = _clamp((effective_artists - 5) / 5.0)
-
-    # 2. Profundidade: repetição com alguma intensidade, sem premiar
-    # concentração extrema. Usa a razão entre a faixa #1 e a mediana do top 10.
-    track_ratio = profile.get("faixas", {}).get("faixa_n1_vezes_a_mediana_do_top10")
-    if track_ratio is None:
-        depth = 1.0  # neutro quando não há dados suficientes
-    elif track_ratio < 1.2:
-        depth = 0.8
-    elif track_ratio <= 4:
-        depth = 2.0
-    elif track_ratio <= 8:
-        depth = 1.2
-    else:
-        depth = 0.5
-
-    # 3. Coerência: equilíbrio entre unidade e variedade de gêneros.
-    # Entropia efetiva baixa demais sugere monotonia; alta demais, dispersão.
-    genres = profile.get("generos_dominantes", [])
-    if len(genres) < 2:
-        coherence = 1.0
-        effective_genres = None
-    else:
-        weights = [max(0.0, float(g.get("pct", 0))) / 100 for g in genres]
-        total_w = sum(weights)
-        probs = [w / total_w for w in weights] if total_w else []
-        effective_genres = math.exp(-sum(x * math.log(x) for x in probs if x > 0)) if probs else None
-        if effective_genres is None:
-            coherence = 1.0
-        elif effective_genres < 1.5:
-            coherence = 0.7
-        elif effective_genres <= 3.5:
-            coherence = 2.0
-        elif effective_genres <= 5.5:
-            coherence = 1.5
-        elif effective_genres <= 8:
-            coherence = 1.2
-        else:
-            coherence = 0.8
-
-    # 4. Ousadia: nicho soma; mainstream gigante em excesso reduz.
-    market = profile.get("mainstream_vs_nicho", {})
-    niche = float(market.get("pct_plays_em_artistas_de_nicho_(<150k_ouvintes)", 0) or 0)
-    giants = float(market.get("pct_plays_em_artistas_gigantes_(3M+_ouvintes)", 0) or 0)
-    ousadia = 1.0 if not market else _clamp(1 + niche / 30 - max(0, giants - 60) / 20)
-
-    # 5. Frescor: descoberta recente fora do top 50 do período.
-    freshness_data = profile.get("escuta_recente", {})
-    outside = freshness_data.get("pct_plays_fora_do_top50_do_periodo")
-    freshness = 1.0 if outside is None else _clamp(float(outside) / 60 * 2)
-
-    dimensions = {
-        "variedade": round(variety, 2),
-        "profundidade": round(depth, 2),
-        "coerencia": round(coherence, 2),
-        "ousadia": round(ousadia, 2),
-        "frescor": round(freshness, 2),
-    }
-    score = round(sum(dimensions.values()), 1)
-    if score <= 4.9:
-        band = "genérico"
-    elif score <= 6.9:
-        band = "convencional, mas interessante"
-    elif score <= 8.4:
-        band = "bom gosto, com ressalvas"
-    else:
-        band = "excepcional"
-    return {
-        "nota_final": score,
-        "faixa": band,
-        "pontuacao_dimensoes": dimensions,
-        "indicadores_usados": {
-            "artistas_efetivos": round(effective_artists, 1),
-            "razao_faixa_1_mediana_top10": track_ratio,
-            "generos_efetivos": round(effective_genres, 2) if effective_genres is not None else None,
-            "plays_nicho_pct": round(niche, 1),
-            "plays_artistas_gigantes_pct": round(giants, 1),
-            "plays_recentes_fora_top50_pct": outside,
-            "top1_pct": round(top1, 1),
-        },
-    }
-
-
 # ----------------------------------------------------------------- Last.fm ---
 class LastFMError(Exception):
     pass
@@ -335,7 +240,6 @@ def build_profile(raw):
                 round(100 * sum(1 for r in recent if r["artist"].lower() not in top_set) / len(recent), 1),
             "faixa_mais_repetida": {"faixa": tn, "artista": ta, "vezes": tc},
         }
-    profile["avaliacao"] = calculate_score(profile)
     return profile
 
 
@@ -351,27 +255,30 @@ def build_prompt(profile, lang):
     persona = (HERE / "persona.md").read_text(encoding="utf-8")
     examples = load_examples()
     system = persona + (
-        "\n\n# Regra inviolável de avaliação\n"
-        "A nota e a faixa já foram calculadas deterministicamente pelo programa. "
-        "Você NÃO deve calcular, arredondar, sugerir, alterar ou contradizer a nota. "
-        "Sua tarefa é escrever a crítica que justifica os resultados fornecidos. "
-        "Explique as dimensões com base nos dados, sem transformar popularidade em sinônimo automático de má qualidade."
+        "\n\n# Regra inviolável de nota e postura\n"
+        "Você decide a nota final com base no repertório artístico, na curadoria e nas métricas do perfil. "
+        "NUNCA dê notas decimais (proibido 6.5, 7.2, 7.5, 8.3 etc.): use EXCLUSIVAMENTE um número inteiro "
+        "de 0 a 10 com qualificador falado (ex: 'um 4 fraco', 'um 6 decente', 'um 9 forte') ou 'NOT GOOD' "
+        "em casos extremos. Evite ficar preso entre 6 e 8 por educação: o tom do texto e a nota final "
+        "precisam ser totalmente coerentes."
     )
 
     if examples:
         refs = "\n\n".join(f"<referencia_{i+1}>\n{e}\n</referencia_{i+1}>" for i, e in enumerate(examples))
         system += (
-            "\n\n# Textos de referência (só para ritmo e estrutura)\n"
-            "Use-os apenas como referência de cadência crítica. Não copie frases, nomes, bordões ou aberturas.\n\n" + refs
+            "\n\n# Textos de referência (só para ritmo, estrutura e contraste de tom)\n"
+            "Estude a cadência e a diferença de temperatura entre o entusiasmo real (notas 9–10) e a demolição ácida "
+            "(NOT GOOD). Não copie frases, nomes, bordões ou aberturas, e não mencione que esses textos existem.\n\n"
+            + refs
         )
 
-    score = profile.get("avaliacao", {})
     user = (
         f"Escreva a review do perfil abaixo, como se o gosto musical dessa pessoa fosse o álbum.\n"
         f"Idioma da resposta: {lang}.\n"
-        f"A NOTA FINAL É {score.get('nota_final', 'indisponível')}/10 e a faixa é "
-        f"'{score.get('faixa', 'indisponível')}'. Esses valores são definitivos e não podem ser alterados. "
-        "O encerramento deve comunicar exatamente essa nota. Justifique-a usando as cinco dimensões calculadas.\n\n"
+        "Defina a nota final com rigor usando o repertório artístico, a curadoria e as métricas do perfil. "
+        "Use EXCLUSIVAMENTE um número inteiro de 0 a 10 com qualificador falado ou 'NOT GOOD' — NUNCA use notas decimais. "
+        "Não fique em cima do muro entre 6 e 8: se o perfil for fraco ou genérico, seja ácido e dê nota baixa; "
+        "se for realmente excepcional, elogie sem medo e dê 9 ou 10.\n\n"
         f"<perfil_lastfm>\n{json.dumps(profile, ensure_ascii=False, indent=2)}\n</perfil_lastfm>"
     )
     return system, user
