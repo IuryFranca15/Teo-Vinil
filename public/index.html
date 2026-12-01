@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#ef2439"><title>Teo Vinil — Last.fm Review</title>
+<meta name="theme-color" content="#ef2439"><title>Teo Vinil — Music Taste Review</title>
 <style>
 :root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;color:#171717;background:#f5f2ed}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:28px;background:radial-gradient(circle at 12% 10%,#ffd5d8 0,transparent 30%),#f5f2ed}
-.shell{width:min(100%,980px);display:grid;grid-template-columns: .92fr 1.08fr;background:#fff;border:1px solid #e6e0d9;border-radius:28px;overflow:hidden;box-shadow:0 24px 80px #2c1b1b1c}
+.shell{width:min(100%,980px);display:grid;grid-template-columns:.92fr 1.08fr;background:#fff;border:1px solid #e6e0d9;border-radius:28px;overflow:hidden;box-shadow:0 24px 80px #2c1b1b1c}
 .hero{background:#ef2439;color:#fff;padding:38px;display:flex;flex-direction:column;justify-content:space-between;min-height:680px;position:relative;overflow:hidden}
 .hero:after{content:"";position:absolute;width:360px;height:360px;border:1px solid #ffffff38;border-radius:50%;right:-180px;bottom:-130px;box-shadow:0 0 0 35px #ffffff0c,0 0 0 70px #ffffff0c}
 .photo{width:min(100%,330px);aspect-ratio:1;object-fit:cover;border-radius:22px;border:5px solid #fff;box-shadow:0 14px 35px #690c1b44;align-self:center}
@@ -14,43 +14,83 @@
 .hero h1{font-size:clamp(38px,5vw,58px);line-height:.98;letter-spacing:-.06em;margin:22px 0 12px}
 .hero p{font-size:16px;line-height:1.55;max-width:350px;color:#ffe8ea}
 .stamp{font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;margin-top:36px}
-.content{padding:48px clamp(24px,5vw,58px);display:flex;flex-direction:column;justify-content:center}
-.content h2{font-size:clamp(28px,3.5vw,40px);line-height:1.05;letter-spacing:-.05em;margin:0 0 12px}
-.sub{color:#706a67;line-height:1.55;margin:0 0 30px}
-label{display:block;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin:18px 0 8px}
-input,select{width:100%;border:1px solid #ded9d3;background:#fbfaf8;border-radius:12px;padding:15px 14px;font:inherit;outline:none}
-input:focus,select:focus{border-color:#ef2439;box-shadow:0 0 0 3px #ef24391c}
+.content{padding:44px clamp(24px,5vw,52px);display:flex;flex-direction:column;justify-content:center}
+.content h2{font-size:clamp(28px,3.5vw,40px);line-height:1.05;letter-spacing:-.05em;margin:0 0 10px}
+.sub{color:#706a67;line-height:1.55;margin:0 0 22px}
+label{display:block;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin:16px 0 8px}
+input[type="text"],select{width:100%;border:1px solid #ded9d3;background:#fbfaf8;border-radius:12px;padding:13px 14px;font:inherit;outline:none}
+input[type="text"]:focus,select:focus{border-color:#ef2439;box-shadow:0 0 0 3px #ef24391c}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-button{border:0;border-radius:12px;background:#171717;color:white;padding:16px 20px;font:inherit;font-weight:800;cursor:pointer;margin-top:26px;transition:.2s}
-button:hover{background:#ef2439;transform:translateY(-1px)}button:disabled{opacity:.55;cursor:wait;transform:none}
+.uploads{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:4px}
+.slot{position:relative;border:2px dashed #d7d1ca;background:#fbfaf8;border-radius:16px;min-height:152px;padding:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;transition:.18s;overflow:hidden;outline:none}
+.slot:hover,.slot:focus-visible,.slot.drag{border-color:#ef2439;background:#fff6f6}
+.slot.filled{border-style:solid;border-color:#ded9d3;padding:0;background:#171717}
+.slot input[type="file"]{display:none}
+.slot-icon{width:34px;height:34px;border-radius:10px;background:#f1ece6;color:#ef2439;display:grid;place-items:center;font-weight:900;font-size:18px;margin-bottom:10px}
+.slot-title{font-size:13px;font-weight:800;color:#171717;letter-spacing:.02em}
+.slot-sub{font-size:12px;color:#827b76;margin-top:4px;line-height:1.35}
+.slot-preview{display:none;width:100%;height:152px;object-fit:cover}
+.slot.filled .slot-empty{display:none}
+.slot.filled .slot-preview{display:block}
+.slot-badge{display:none;position:absolute;left:8px;bottom:8px;background:#171717cc;color:#fff;font-size:11px;font-weight:700;padding:4px 8px;border-radius:8px;backdrop-filter:blur(4px)}
+.slot.filled .slot-badge{display:block}
+.slot-remove{display:none;position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:50%;border:0;background:#171717d9;color:#fff;font-size:16px;line-height:1;font-weight:800;cursor:pointer;margin:0;padding:0;place-items:center}
+.slot-remove:hover{background:#ef2439;transform:none}
+.slot.filled .slot-remove{display:grid}
+button[type="submit"],.fallback-btn{border:0;border-radius:12px;background:#171717;color:white;padding:16px 20px;font:inherit;font-weight:800;cursor:pointer;margin-top:22px;transition:.2s;width:100%}
+button[type="submit"]:hover,.fallback-btn:hover{background:#ef2439;transform:translateY(-1px)}
+button:disabled{opacity:.55;cursor:wait;transform:none}
+.fallback-btn{width:auto;margin-top:10px;padding:11px 16px;font-size:13px}
 .hint{font-size:12px;color:#827b76;line-height:1.5;margin-top:12px}
 .status{display:none;margin-top:18px;padding:14px;border-radius:12px;background:#fff2f1;color:#8f1e2b;font-size:14px;line-height:1.5;white-space:pre-wrap}
 .result{display:none;margin-top:28px;border-top:1px solid #e9e4df;padding-top:24px}
 .result h3{font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:#ef2439}
 .review{white-space:pre-wrap;line-height:1.75;color:#292523}
 @media(max-width:760px){body{padding:12px}.shell{grid-template-columns:1fr}.hero{min-height:unset;padding:26px}.photo{width:min(68%,250px);margin:24px auto 8px}.hero h1{font-size:42px}.stamp{margin-top:20px}.content{padding:34px 24px}}
-@media(max-width:420px){.grid{grid-template-columns:1fr}}
+@media(max-width:480px){.grid,.uploads{grid-template-columns:1fr}}
 </style></head>
 <body><main class="shell">
 <section class="hero">
  <div><div class="kicker">The internet's least patient music nerd</div>
  <img class="photo" src="/teo-vinil.png" alt="Teo Vinil olhando diretamente para a câmera">
  <h1>TEO<br>VINIL.</h1>
- <p>One profile. A lifetime of questionable listening decisions. Let's talk about your taste.</p></div>
- <div class="stamp">Last.fm taste review · Est. whenever</div>
+ <p>Two screenshots. A lifetime of questionable listening decisions. Let's talk about your taste.</p></div>
+ <div class="stamp">Music taste review · Est. whenever</div>
 </section>
 <section class="content">
  <h2>Hey, what's up?</h2>
- <p class="sub">Hurry up and give me your Last.fm username. That's all I need. I have opinions to deliver.</p>
+ <p class="sub">Drop screenshots of your Top Artists and Top Albums (Last.fm, collages, Spotify, Stats.fm — whatever you've got). Click, drag, or press <strong>Ctrl+V</strong>.</p>
  <form id="form">
-  <label for="username">Last.fm username</label>
-  <input id="username" name="username" placeholder="Your Last.fm username" autocomplete="username" required maxlength="80">
+  <div class="uploads">
+   <div class="slot" id="slot-top_artists" data-slot="top_artists" tabindex="0" role="button" aria-label="Upload Top Artists screenshot">
+    <input type="file" accept="image/jpeg,image/png,image/webp,image/*">
+    <div class="slot-empty">
+     <div class="slot-icon">+</div>
+     <div class="slot-title">Top Artists</div>
+     <div class="slot-sub">Click, drag or Ctrl+V</div>
+    </div>
+    <img class="slot-preview" alt="Top Artists preview">
+    <span class="slot-badge">Top Artists</span>
+    <button class="slot-remove" type="button" aria-label="Remove Top Artists screenshot">×</button>
+   </div>
+   <div class="slot" id="slot-top_albums" data-slot="top_albums" tabindex="0" role="button" aria-label="Upload Top Albums screenshot">
+    <input type="file" accept="image/jpeg,image/png,image/webp,image/*">
+    <div class="slot-empty">
+     <div class="slot-icon">+</div>
+     <div class="slot-title">Top Albums</div>
+     <div class="slot-sub">Click, drag or Ctrl+V</div>
+    </div>
+    <img class="slot-preview" alt="Top Albums preview">
+    <span class="slot-badge">Top Albums</span>
+    <button class="slot-remove" type="button" aria-label="Remove Top Albums screenshot">×</button>
+   </div>
+  </div>
   <div class="grid">
-   <div><label for="period">Listening period</label><select id="period"><option value="overall">All time</option><option value="12month">Last 12 months</option><option value="6month">Last 6 months</option><option value="3month">Last 3 months</option><option value="1month">Last month</option><option value="7day">Last 7 days</option></select></div>
+   <div><label for="name">Your name (optional)</label><input id="name" name="name" type="text" placeholder="Optional — e.g. Iury" maxlength="60"></div>
    <div><label for="language">Review language</label><select id="language"><option>Português do Brasil</option><option>English</option><option>Español</option></select></div>
   </div>
   <button id="submit" type="submit">Roast my music taste →</button>
-  <p class="hint">Only your public Last.fm profile data is read, using just your username. No password or API key needed, and nothing is saved by this page.</p>
+  <p class="hint">Upload 1 or 2 screenshots (sending both Top Artists and Top Albums gives Teo much more to work with). Images are only sent to the AI to write your review and are never saved.</p>
  </form>
  <div id="status" class="status" role="status"></div>
  <div id="fallback" class="status" style="display:none"></div>
@@ -58,22 +98,140 @@ button:hover{background:#ef2439;transform:translateY(-1px)}button:disabled{opaci
 </section></main>
 <script>
 const form=document.querySelector('#form'),button=document.querySelector('#submit'),statusBox=document.querySelector('#status'),result=document.querySelector('#result'),fallbackBox=document.querySelector('#fallback');
+const slots={top_artists:null,top_albums:null};
+const MAX_DIM=1400;
+
+function showStatus(msg){
+ statusBox.textContent=msg;
+ statusBox.style.display=msg?'block':'none';
+}
+
 function showFallback(prompt){
  if(!prompt)return;
  fallbackBox.textContent='';
- const p=document.createElement('p');p.textContent='Want your review right now anyway? Copy the ready-made prompt and paste it into Claude, ChatGPT or Gemini (app or website).';
- const b=document.createElement('button');b.type='button';b.textContent='Copy prompt';
+ const p=document.createElement('p');p.style.margin='0';
+ p.textContent='Want your review right now anyway? Copy the ready-made prompt and paste it (along with your screenshots) into Claude, ChatGPT or Gemini.';
+ const b=document.createElement('button');b.type='button';b.className='fallback-btn';b.textContent='Copy prompt';
  b.onclick=async()=>{try{await navigator.clipboard.writeText(prompt)}catch(_){const t=document.createElement('textarea');t.value=prompt;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()}b.textContent='Copied ✓'};
  fallbackBox.append(p,b);fallbackBox.style.display='block';
 }
-form.addEventListener('submit',async e=>{
- e.preventDefault();fallbackBox.style.display='none';button.disabled=true;button.textContent='Listening to your data…';statusBox.style.display='block';statusBox.textContent='Fetching your Last.fm profile and asking Teo for a verdict.';result.style.display='none';
+
+function compressImage(file){
+ return new Promise((resolve,reject)=>{
+  if(!file||!file.type.startsWith('image/'))return reject(new Error('Please choose a valid image file (JPG, PNG or WebP).'));
+  const url=URL.createObjectURL(file);
+  const img=new Image();
+  img.onload=()=>{
+   URL.revokeObjectURL(url);
+   let w=img.naturalWidth,h=img.naturalHeight;
+   if(!w||!h)return reject(new Error('Could not read that image.'));
+   const scale=Math.min(1,MAX_DIM/Math.max(w,h));
+   w=Math.max(1,Math.round(w*scale));
+   h=Math.max(1,Math.round(h*scale));
+   const canvas=document.createElement('canvas');
+   canvas.width=w;canvas.height=h;
+   const ctx=canvas.getContext('2d');
+   ctx.fillStyle='#ffffff';
+   ctx.fillRect(0,0,w,h);
+   ctx.drawImage(img,0,0,w,h);
+   const dataUrl=canvas.toDataURL('image/jpeg',0.86);
+   const base64=dataUrl.split(',')[1];
+   resolve({mime_type:'image/jpeg',data:base64,preview:dataUrl});
+  };
+  img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('Could not decode that image. Try JPG or PNG.'))};
+  img.src=url;
+ });
+}
+
+async function setSlot(slotKey,file){
+ const el=document.querySelector(`#slot-${slotKey}`);
  try{
-  const requestBody=JSON.stringify({username:form.username.value,period:document.querySelector('#period').value,language:document.querySelector('#language').value});
+  showStatus('');
+  const processed=await compressImage(file);
+  slots[slotKey]={label:slotKey,mime_type:processed.mime_type,data:processed.data};
+  el.querySelector('.slot-preview').src=processed.preview;
+  el.classList.add('filled');
+ }catch(err){
+  showStatus(err.message||'Could not load image.');
+ }
+}
+
+function clearSlot(slotKey){
+ const el=document.querySelector(`#slot-${slotKey}`);
+ slots[slotKey]=null;
+ el.classList.remove('filled');
+ el.querySelector('.slot-preview').removeAttribute('src');
+ el.querySelector('input[type="file"]').value='';
+}
+
+document.querySelectorAll('.slot').forEach(el=>{
+ const key=el.dataset.slot;
+ const input=el.querySelector('input[type="file"]');
+ const removeBtn=el.querySelector('.slot-remove');
+
+ el.addEventListener('click',e=>{if(e.target===removeBtn)return;input.click()});
+ el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();input.click()}});
+ removeBtn.addEventListener('click',e=>{e.stopPropagation();clearSlot(key)});
+ input.addEventListener('change',()=>{if(input.files&&input.files[0])setSlot(key,input.files[0])});
+
+ el.addEventListener('dragover',e=>{e.preventDefault();el.classList.add('drag')});
+ el.addEventListener('dragleave',()=>el.classList.remove('drag'));
+ el.addEventListener('drop',e=>{
+  e.preventDefault();el.classList.remove('drag');
+  const file=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];
+  if(file)setSlot(key,file);
+ });
+});
+
+window.addEventListener('paste',e=>{
+ const items=e.clipboardData&&e.clipboardData.items;
+ if(!items)return;
+ for(const item of items){
+  if(item.type&&item.type.startsWith('image/')){
+   const file=item.getAsFile();
+   if(!file)continue;
+   const active=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.slot');
+   const targetKey=active?active.dataset.slot:(!slots.top_artists?'top_artists':(!slots.top_albums?'top_albums':null));
+   if(targetKey){
+    e.preventDefault();
+    setSlot(targetKey,file);
+   }else{
+    showStatus('Both screenshot slots are filled — click × on one to replace it.');
+   }
+   break;
+  }
+ }
+});
+
+form.addEventListener('submit',async e=>{
+ e.preventDefault();
+ fallbackBox.style.display='none';
+ const images=['top_artists','top_albums'].map(k=>slots[k]).filter(Boolean);
+ if(!images.length){
+  showStatus('Drop or paste at least one screenshot (Top Artists or Top Albums) first.');
+  return;
+ }
+ button.disabled=true;button.textContent='Inspecting your screenshots…';
+ showStatus('Reading your charts and asking Teo for a verdict.');
+ result.style.display='none';
+ try{
+  const requestBody=JSON.stringify({
+   name:document.querySelector('#name').value.trim(),
+   language:document.querySelector('#language').value,
+   images
+  });
   const response=await fetch('/api/review',{method:'POST',headers:{'Content-Type':'application/json'},body:requestBody});
-  const data=await response.json();if(!response.ok){const er=new Error(data.error||'Something went wrong.');er.prompt=data.prompt||'';throw er}
-  statusBox.style.display='none';document.querySelector('#resultTitle').textContent=`The ${data.period} review for ${data.username}`;document.querySelector('#review').textContent=data.review;result.style.display='block';result.scrollIntoView({behavior:'smooth',block:'start'});
- }catch(err){statusBox.textContent=err.message;showFallback(err.prompt)}
- finally{button.disabled=false;button.textContent='Roast my music taste →'}
+  const data=await response.json();
+  if(!response.ok){const er=new Error(data.error||'Something went wrong.');er.prompt=data.prompt||'';throw er}
+  showStatus('');
+  document.querySelector('#resultTitle').textContent=data.name?`Teo's review for ${data.name}`:`Teo's review for your taste`;
+  document.querySelector('#review').textContent=data.review;
+  result.style.display='block';result.scrollIntoView({behavior:'smooth',block:'start'});
+ }catch(err){
+  showStatus(err.message);
+  showFallback(err.prompt);
+ }finally{
+  button.disabled=false;button.textContent='Roast my music taste →';
+ }
 });
 </script></body></html>
